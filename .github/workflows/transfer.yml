@@ -1,0 +1,20 @@
+name: transfer
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download asset
+        env:
+          GH_TOKEN: ${{ secrets.SRC_TOKEN }}
+          SRC_REPO: ${{ secrets.SRC_REPO }}
+        run: |
+          gh release download easytier-final -R "$SRC_REPO" -p StarDiagLink-EasyTier.zip
+          sha256sum StarDiagLink-EasyTier.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v3.7.3 StarDiagLink-EasyTier.zip -R "${{ github.repository }}" -t "StarDiag v3.7.3" -n "StarDiagLink-EasyTier v3.7.3" || gh release upload v3.7.3 StarDiagLink-EasyTier.zip -R "${{ github.repository }}" --clobber
